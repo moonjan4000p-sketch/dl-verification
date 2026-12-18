@@ -889,5 +889,104 @@
         // Initialize UI
         updateBannerUI();
     </script>
+
+    <!-- Firebase Cloud Database Integration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAN_LOCk1jhBd9mQpi5nP_w2fmEqTMxcuo",
+            authDomain: "dl-verify-e85d3.firebaseapp.com",
+            projectId: "dl-verify-e85d3",
+            storageBucket: "dl-verify-e85d3.firebasestorage.app",
+            messagingSenderId: "193496120161",
+            appId: "1:193496120161:web:dc9042ae41a3e38834a320",
+            measurementId: "G-Z92ELSD1RS"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        const recordsCol = collection(db, 'dl_records');
+
+        // Start real-time listener after anonymous sign-in (or immediately if rules allow public read)
+        function startRealtimeSync() {
+            onSnapshot(recordsCol, (snapshot) => {
+                const cloudRecords = [];
+                snapshot.forEach((docSnap) => {
+                    cloudRecords.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                if (cloudRecords.length > 0) {
+                    records = cloudRecords;
+                } else {
+                    records = [...DEFAULT_RECORDS];
+                }
+                if (!views.admin.classList.contains('hidden')) {
+                    renderAdminTable();
+                }
+            }, (error) => {
+                console.error("Firestore sync error:", error);
+            });
+        }
+
+        // Authenticate anonymously for Firestore operations
+        signInAnonymously(auth)
+            .then(() => startRealtimeSync())
+            .catch(() => startRealtimeSync());
+
+        // Override Record Form Submit to Save/Update in Firebase Firestore
+        const originalForm = document.getElementById('recordForm');
+        const newForm = originalForm.cloneNode(true);
+        originalForm.parentNode.replaceChild(newForm, originalForm);
+
+        newForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('editingIndex').value, 10);
+            const licenseNumber = document.getElementById('fLicense').value.trim();
+            const docId = licenseNumber.replace(/[\s-]/g, '').toUpperCase();
+
+            const newRec = {
+                licenseNumber,
+                name: document.getElementById('fName').value.trim(),
+                fatherName: document.getElementById('fFather').value.trim(),
+                dob: document.getElementById('fDob').value.trim(),
+                firstIssue: document.getElementById('fFirstIssue').value.trim(),
+                renewal: document.getElementById('fRenewal').value.trim(),
+                validity: document.getElementById('fValidity').value.trim(),
+                category: document.getElementById('fCategory').value.trim(),
+                updatedAt: new Date().toISOString()
+            };
+
+            try {
+                // If editing and license number changed, remove old doc
+                if (idx >= 0 && records[idx] && records[idx].id && records[idx].id !== docId) {
+                    await deleteDoc(doc(db, 'dl_records', records[idx].id));
+                }
+                await setDoc(doc(db, 'dl_records', docId), newRec);
+                showToast(idx >= 0 ? "Record updated in Cloud!" : "New record saved to Cloud!");
+                resetRecordForm();
+            } catch (err) {
+                console.error("Save error:", err);
+                showToast("Error saving to Firebase. Check Firestore Rules.", true);
+            }
+        });
+
+        // Override Delete to remove from Firebase Firestore
+        window.deleteRecord = async function(idx) {
+            const rec = records[idx];
+            if (!rec) return;
+            const docId = rec.id || rec.licenseNumber.replace(/[\s-]/g, '').toUpperCase();
+            try {
+                await deleteDoc(doc(db, 'dl_records', docId));
+                showToast(`Deleted record ${rec.licenseNumber} from Cloud`);
+            } catch (err) {
+                console.error("Delete error:", err);
+                showToast("Error deleting record. Check Firestore Rules.", true);
+            }
+        };
+    </script>
 </body>
 </html>
