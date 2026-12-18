@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Verification Services | Driving License & CNIC</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Hind Siliguri for Bengali text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            /* Soft pastel aqua/light blue-green watercolor cloud-textured full-page background */
+            background-color: #d6ede8;
+            background-image:
+                url('https://i.postimg.cc/Twc5m85P/Gemini-Generated-Image-c396d15e73057224.jpg'),
+                radial-gradient(ellipse at 18% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
+                radial-gradient(ellipse at 72% 22%, rgba(245, 252, 250, 0.82) 0%, transparent 42%),
+                radial-gradient(ellipse at 45% 58%, rgba(255, 255, 255, 0.78) 0%, transparent 46%),
+                radial-gradient(ellipse at 82% 74%, rgba(212, 239, 232, 0.75) 0%, transparent 50%),
+                radial-gradient(ellipse at 22% 82%, rgba(226, 245, 240, 0.8) 0%, transparent 46%),
+                linear-gradient(175deg, #d8efeb 0%, #c8e7e1 35%, #d6efe9 65%, #e4f4f0 100%);
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-size: cover;
+            background-attachment: fixed;
+            color: #111827;
+        }
+
+        .bengali-text {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        /* Official Header Banner styling matching Screenshot 2 & 3 */
+        .official-banner {
+            background: linear-gradient(115deg, #1f5494 0%, #245ca1 58%, #3c75b3 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle dotted pattern on the blue left side of the banner */
+        .banner-dots {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
+            background-size: 14px 14px;
+        }
+
+        /* Smooth fade-in animation */
+        .fade-in {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Print styles for clean PDF / Print output */
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #resultView {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .result-card-shadow {
+                box-shadow: none !important;
+                border: 1px solid #d1d5db !important;
+            }
+            .official-banner {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Top-Right Hamburger Menu Button (no-print) -->
+    <button id="menuToggleBtn" aria-label="Open Navigation Menu"
+        class="no-print fixed top-4 right-4 z-40 p-2.5 rounded-lg bg-white/40 hover:bg-white/80 backdrop-blur-sm text-gray-900 shadow-sm transition active:scale-95">
+        <i class="fa-solid fa-bars text-xl leading-none"></i>
+    </button>
+
+    <!-- Slide-out Navigation Drawer -->
+    <div id="drawerBackdrop" class="no-print fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden transition-opacity"></div>
+    <aside id="navDrawer" class="no-print fixed top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-[#1f5494] text-white">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shield-halved text-xl text-emerald-300"></i>
+                <span class="font-bold text-base tracking-tight">Verification Portal</span>
+            </div>
+            <button id="menuCloseBtn" aria-label="Close Menu" class="p-1.5 rounded-lg hover:bg-white/15 transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <nav class="flex-1 p-4 space-y-1.5">
+            <button onclick="navigateTo('home')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-gray-800 hover:bg-blue-50 hover:text-[#1b3fa0] transition">
+                <i class="fa-solid fa-house w-5 text-center text-[#1b3fa0]"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="openAdminAccess()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium text-gray-800 hover:bg-blue-50 hover:text-[#1b3fa0] transition">
+                <i class="fa-solid fa-user-shield w-5 text-center text-emerald-600"></i>
+                <span>Admin Panel</span>
+            </button>
+        </nav>
+        <div class="p-4 border-t border-gray-100 text-xs text-gray-500 text-center">
+            <p class="font-semibold text-gray-700">Online Verification Services</p>
+            <p class="mt-0.5">Secure • Fast • Reliable</p>
+        </div>
+    </aside>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-full bg-gray-900/95 text-white text-sm font-medium shadow-xl items-center gap-2 transition-all">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">Notification</span>
+    </div>
+
+    <!-- Bangladesh Flag Theme Searching Overlay -->
+    <div id="searchingOverlay" class="no-print fixed inset-0 z-[70] hidden items-center justify-center bg-black/30 backdrop-blur-[1px] p-4">
+        <div class="relative w-14 h-14 flex items-center justify-center">
+            <!-- Spinning green ring -->
+            <div class="absolute inset-0 rounded-full border-4 border-[#006a4e]/25 border-t-[#006a4e] border-r-[#f42a41] animate-spin"></div>
+            <!-- Center Bangladesh flag circle -->
+            <div class="w-9 h-9 rounded-full bg-[#006a4e] flex items-center justify-center shadow-md">
+                <div class="w-4 h-4 rounded-full bg-[#f42a41] -translate-x-0.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: HOME / SEARCH PAGE (Screenshot 1)  -->
+    <!-- ========================================== -->
+    <main id="homeView" class="fade-in min-h-screen flex flex-col items-center justify-center px-5 py-14 max-w-xl mx-auto text-center">
+        <!-- Main Heading -->
+        <h1 class="text-[28px] sm:text-4xl font-extrabold text-[#1b3fa0] leading-tight tracking-tight mb-9 drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)]">
+            Welcome To Online<br>Verification Services
+        </h1>
+
+        <!-- Horizontal Search Bar -->
+        <form id="homeSearchForm" class="w-full flex items-stretch rounded-xl overflow-hidden shadow-[0_6px_24px_rgba(0,0,0,0.08)] border border-white/80 bg-white">
+            <input
+                type="text"
+                id="homeSearchInput"
+                placeholder="Type DL/CNIC Number Without Dash"
+                autocomplete="off"
+                class="flex-1 min-w-0 px-4 py-3.5 sm:py-4 text-sm sm:text-base text-gray-800 placeholder-gray-400 outline-none bg-white"
+            >
+            <button
+                type="submit"
+                aria-label="Search License"
+                class="bg-[#d90416] hover:bg-[#b80313] active:bg-[#9c0210] text-white px-5 sm:px-6 flex items-center justify-center transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+            </button>
+        </form>
+
+        <!-- Centered White Feature Badges -->
+        <div class="mt-10 space-y-4 flex flex-col items-center">
+            <div class="flex items-center gap-2.5 text-white font-bold text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
+                <span class="w-4 h-4 rounded-full bg-white shadow-sm inline-block"></span>
+                <span>Secure</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-white font-bold text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
+                <span class="w-4 h-4 rounded-full bg-white shadow-sm inline-block"></span>
+                <span>Fast</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-white font-bold text-lg drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
+                <span class="w-4 h-4 rounded-full bg-white shadow-sm inline-block"></span>
+                <span>Reliable</span>
+            </div>
+        </div>
+
+        <!-- Bottom Feature Highlights -->
+        <div class="mt-16 sm:mt-20 space-y-5 flex flex-col items-center">
+            <div class="flex items-center gap-3.5 text-gray-900 font-bold text-lg sm:text-xl">
+                <i class="fa-solid fa-shield-halved text-3xl text-[#00b84c] w-9 text-center"></i>
+                <span>Digital Security</span>
+            </div>
+            <div class="flex items-center gap-3.5 text-gray-900 font-bold text-lg sm:text-xl">
+                <i class="fa-solid fa-clock text-3xl text-[#ff1212] w-9 text-center"></i>
+                <span>24/7 Available</span>
+            </div>
+            <div class="flex items-center gap-3.5 text-gray-900 font-bold text-lg sm:text-xl">
+                <i class="fa-solid fa-globe text-3xl text-[#146eff] w-9 text-center"></i>
+                <span>Global Access</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: VERIFICATION RESULT (Screenshot 2) -->
+    <!-- ========================================== -->
+    <section id="resultView" class="hidden fade-in min-h-screen px-3 sm:px-6 pt-14 pb-12 max-w-2xl mx-auto">
+        <!-- Official Header Banner -->
+        <div class="rounded-xl shadow-md mb-4 border border-white/40 overflow-hidden bg-white">
+            <img
+                src="https://i.postimg.cc/FF8NZWbX/Whats-App-Image-2026-12-18-at-9-46-21-PM.jpg"
+                alt="Government of the Peoples Republic of Bangladesh - BRTA Official Banner"
+                class="w-full h-auto block object-cover"
+            >
+        </div>
+
+        <!-- Bengali Sub-heading -->
+        <h2 class="bengali-text text-center text-lg sm:text-xl font-bold text-gray-900 mb-3">
+            লাইসেন্স যাচাইকরণ
+        </h2>
+
+        <!-- Pre-filled Search Bar (no-print) -->
+        <form id="resultSearchForm" class="no-print w-full flex items-stretch rounded-lg overflow-hidden shadow-sm border border-gray-200 bg-white mb-4">
+            <input
+                type="text"
+                id="resultSearchInput"
+                placeholder="Type DL/CNIC Number Without Dash"
+                autocomplete="off"
+                class="flex-1 min-w-0 px-3.5 py-2.5 text-sm sm:text-base text-gray-800 placeholder-gray-400 outline-none bg-white"
+            >
+            <button
+                type="submit"
+                aria-label="Search Again"
+                class="bg-[#d90416] hover:bg-[#b80313] text-white px-5 flex items-center justify-center transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+            </button>
+        </form>
+
+        <!-- Record Found Card (Matching Screenshot 2 Table) -->
+        <div id="recordFoundCard" class="result-card-shadow bg-white rounded-xl overflow-hidden border border-gray-300 shadow-lg">
+            <!-- Header -->
+            <div class="bg-[#e5e7eb] px-4 py-3 text-center border-b border-gray-300">
+                <h3 class="text-sm sm:text-base font-bold text-gray-900">
+                    License Number: <span id="resLicenseNo">DK138091274299</span>
+                </h3>
+            </div>
+            <!-- Alternating Light Gray / White Rows -->
+            <div class="divide-y divide-gray-300 text-sm">
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Name</div>
+                <div id="resName" class="bg-white px-4 py-2.5 text-gray-800">Mohammad Tarek</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Father Name</div>
+                <div id="resFatherName" class="bg-white px-4 py-2.5 text-gray-800">Mohammad Idris</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Date of Birth</div>
+                <div id="resDob" class="bg-white px-4 py-2.5 text-gray-800">08 Sep 1984</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">First Issue</div>
+                <div id="resFirstIssue" class="bg-white px-4 py-2.5 text-gray-800">04 Dec 2020</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Issue / Renewal</div>
+                <div id="resRenewal" class="bg-white px-4 py-2.5 text-gray-800">04 Dec 2020</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Validity</div>
+                <div id="resValidity" class="bg-white px-4 py-2.5 text-gray-800 font-medium text-emerald-700">03 Dec 2030</div>
+
+                <div class="bg-[#f3f4f6] px-4 py-2 font-bold text-gray-900">Category</div>
+                <div id="resCategory" class="bg-white px-4 py-2.5 text-gray-800">Motor Cycle + Motor Car/Jeep Only</div>
+            </div>
+        </div>
+
+        <!-- Record Not Found Alert -->
+        <div id="recordNotFoundCard" class="hidden bg-white rounded-xl border border-red-200 shadow-md p-6 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-red-100 text-[#d90416] flex items-center justify-center mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900">Record Not Found</h3>
+            <p class="text-sm text-gray-600 mt-1">
+                No driving license or CNIC record matched <span id="notFoundQuery" class="font-semibold text-gray-900"></span>.
+            </p>
+        </div>
+
+        <!-- Action Buttons (no-print) -->
+        <div class="no-print mt-5 flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="navigateTo('home')"
+                class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Search</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: ADMIN PANEL (CRUD + BANNER CONFIG) -->
+    <!-- ========================================== -->
+    <section id="adminView" class="no-print hidden fade-in min-h-screen px-4 sm:px-6 pt-16 pb-14 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-[#1b3fa0] flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-emerald-600"></i>
+                    <span>Admin Panel</span>
+                </h2>
+                <p class="text-sm text-slate-600">Manage DL/CNIC database records and customize the result banner.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold shadow-sm">
+                    <i class="fa-solid fa-house mr-1"></i> Home
+                </button>
+                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-[#d90416] hover:bg-red-100 text-sm font-semibold">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner Customization Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+            <h3 class="font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-image text-[#1f5494]"></i>
+                <span>Customize Result Banner Text</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Banner Header Title</label>
+                    <input type="text" id="adminBannerTitle" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-[#1f5494] outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Banner Header Subtitle</label>
+                    <input type="text" id="adminBannerSubtitle" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:border-[#1f5494] outline-none">
+                </div>
+            </div>
+            <div class="mt-3 flex justify-end">
+                <button onclick="saveBannerSettings()" class="px-4 py-2 rounded-lg bg-[#1f5494] hover:bg-[#174175] text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Save Banner
+                </button>
+            </div>
+        </div>
+
+        <!-- Background Image Customization Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+            <h3 class="font-bold text-gray-900 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up text-teal-600"></i>
+                <span>Customize Full-Page Background Image</span>
+            </h3>
+            <p class="text-xs text-gray-500 mb-3">
+                Current default: <code class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 font-mono break-all">https://i.postimg.cc/Twc5m85P/Gemini-Generated-Image-c396d15e73057224.jpg</code>. Upload any image below to change the background instantly.
+            </p>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input type="file" id="bgImageInput" accept="image/*"
+                    class="flex-1 text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 cursor-pointer border border-gray-200 rounded-lg p-1">
+                <button type="button" onclick="resetBackgroundImage()"
+                    class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition shrink-0">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset Default
+                </button>
+            </div>
+        </div>
+
+        <!-- Add / Edit Record Form -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 mb-6">
+            <h3 id="recordFormTitle" class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-plus-circle text-emerald-600"></i>
+                <span>Add New DL / CNIC Record</span>
+            </h3>
+            <form id="recordForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <input type="hidden" id="editingIndex" value="-1">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">License / CNIC Number *</label>
+                    <input type="text" id="fLicense" required placeholder="e.g. DK138091274299" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name *</label>
+                    <input type="text" id="fName" required placeholder="e.g. Mohammad Tarek" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Father Name *</label>
+                    <input type="text" id="fFather" required placeholder="e.g. Mohammad Idris" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth *</label>
+                    <input type="text" id="fDob" required placeholder="e.g. 08 Sep 1984" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">First Issue *</label>
+                    <input type="text" id="fFirstIssue" required placeholder="e.g. 04 Dec 2020" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Issue / Renewal *</label>
+                    <input type="text" id="fRenewal" required placeholder="e.g. 04 Dec 2020" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Validity *</label>
+                    <input type="text" id="fValidity" required placeholder="e.g. 03 Dec 2030" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Category *</label>
+                    <input type="text" id="fCategory" required placeholder="e.g. Motor Cycle + Car" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-end gap-2 mt-1">
+                    <button type="button" id="cancelEditBtn" onclick="resetRecordForm()" class="hidden px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold">
+                        Cancel
+                    </button>
+                    <button type="submit" id="saveRecordBtn" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                        <i class="fa-solid fa-plus mr-1"></i> Save Record
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Records Database Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 class="font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-[#1b3fa0]"></i>
+                    <span>Stored Records (<span id="recordCount">0</span>)</span>
+                </h3>
+                <input type="text" id="adminTableSearch" placeholder="Filter by number or name..."
+                    class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-gray-300 text-sm outline-none focus:border-[#1f5494]">
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-gray-50 text-gray-600 text-xs uppercase font-bold border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3">License / CNIC</th>
+                            <th class="px-4 py-3">Name</th>
+                            <th class="px-4 py-3">Validity</th>
+                            <th class="px-4 py-3">Category</th>
+                            <th class="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody" class="divide-y divide-gray-200">
+                        <!-- Dynamically rendered -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: ABOUT PAGE                         -->
+    <!-- ========================================== -->
+    <section id="aboutView" class="no-print hidden fade-in min-h-screen px-5 pt-20 pb-12 max-w-xl mx-auto">
+        <div class="bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-white p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#1f5494] text-white flex items-center justify-center mb-4 shadow">
+                <i class="fa-solid fa-shield-halved text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1b3fa0]">Online Verification Services</h2>
+            <p class="text-sm text-gray-600 mt-3 leading-relaxed">
+                This portal provides fast, secure, and reliable online verification for Driving Licenses and CNIC numbers.
+                Records can be managed in real time through the built-in Admin Panel, and verification results can be
+                printed or saved directly as PDF documents.
+            </p>
+            <div class="mt-6 grid grid-cols-3 gap-3 text-xs font-semibold text-gray-700">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <i class="fa-solid fa-lock text-emerald-600 text-lg mb-1 block"></i>
+                    Secure
+                </div>
+                <div class="p-3 rounded-xl bg-red-50 border border-red-100">
+                    <i class="fa-solid fa-bolt text-[#d90416] text-lg mb-1 block"></i>
+                    Fast
+                </div>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+                    <i class="fa-solid fa-globe text-[#146eff] text-lg mb-1 block"></i>
+                    24/7 Access
+                </div>
+            </div>
+            <button onclick="navigateTo('home')" class="mt-6 px-6 py-2.5 rounded-xl bg-[#1b3fa0] hover:bg-[#15317f] text-white font-semibold text-sm transition">
+                Back to Search
+            </button>
+        </div>
+    </section>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-[#1b3fa0]"></i>
+                    Admin Login
+                </h3>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-gray-700">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-xs text-gray-600 mb-4">
+                Enter your Admin PIN to add, edit, or delete license records.
+            </p>
+            <form id="adminLoginForm" class="space-y-3">
+                <input type="password" id="adminPinInput" placeholder="Enter PIN" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm outline-none focus:border-[#1b3fa0]">
+                <p id="adminPinError" class="hidden text-xs text-[#d90416] font-medium">Incorrect PIN. Please try again.</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1b3fa0] hover:bg-[#15317f] text-white font-semibold text-sm transition">
+                    Unlock Admin Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DEFAULT DATA & IN-MEMORY STATE
+        // ==========================================
+        const DEFAULT_RECORDS = [
+            {
+                licenseNumber: "DK138091274299",
+                name: "Mohammad Tarek",
+                fatherName: "Mohammad Idris",
+                dob: "08 Sep 1984",
+                firstIssue: "04 Dec 2020",
+                renewal: "04 Dec 2020",
+                validity: "03 Dec 2030",
+                category: "Motor Cycle + Motor Car/Jeep Only"
+            },
+            {
+                licenseNumber: "DK994827163510",
+                name: "Kamrul Hasan",
+                fatherName: "Abdul Rahman",
+                dob: "14 Mar 1991",
+                firstIssue: "10 Jan 2019",
+                renewal: "10 Jan 2024",
+                validity: "09 Jan 2029",
+                category: "Light Motor Vehicle (Car/Jeep)"
+            },
+            {
+                licenseNumber: "3740512345671",
+                name: "Ali Raza Khan",
+                fatherName: "Muhammad Akbar",
+                dob: "22 Jul 1995",
+                firstIssue: "18 May 2021",
+                renewal: "18 May 2021",
+                validity: "17 May 2031",
+                category: "Motor Cycle + Motor Car"
+            }
+        ];
+
+        let bannerSettings = {
+            title: "Government of the Peoples Republic of Bangladesh",
+            subtitle: "Bangladesh Road Transport Authority (BRTA)"
+        };
+
+        let records = [...DEFAULT_RECORDS];
+        let isAdminAuthenticated = false;
+        const ADMIN_PIN = "Khan4000p";
+
+        // ==========================================
+        // DOM ELEMENTS & HELPERS
+        // ==========================================
+        const views = {
+            home: document.getElementById('homeView'),
+            result: document.getElementById('resultView'),
+            admin: document.getElementById('adminView'),
+            about: document.getElementById('aboutView')
+        };
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = message;
+            icon.className = isError
+                ? "fa-solid fa-circle-exclamation text-red-400"
+                : "fa-solid fa-circle-check text-emerald-400";
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function updateBannerUI() {
+            const titleEl = document.getElementById('bannerTitleDisplay');
+            const subtitleEl = document.getElementById('bannerSubtitleDisplay');
+            if (titleEl) titleEl.textContent = bannerSettings.title;
+            if (subtitleEl) subtitleEl.textContent = bannerSettings.subtitle;
+            const adminTitle = document.getElementById('adminBannerTitle');
+            const adminSubtitle = document.getElementById('adminBannerSubtitle');
+            if (adminTitle) adminTitle.value = bannerSettings.title;
+            if (adminSubtitle) adminSubtitle.value = bannerSettings.subtitle;
+        }
+
+        // ==========================================
+        // NAVIGATION & DRAWER
+        // ==========================================
+        const navDrawer = document.getElementById('navDrawer');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+        function openDrawer() {
+            drawerBackdrop.classList.remove('hidden');
+            navDrawer.classList.remove('translate-x-full');
+        }
+        function closeDrawer() {
+            drawerBackdrop.classList.add('hidden');
+            navDrawer.classList.add('translate-x-full');
+        }
+
+        document.getElementById('menuToggleBtn').addEventListener('click', openDrawer);
+        document.getElementById('menuCloseBtn').addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        function navigateTo(viewName) {
+            closeDrawer();
+            Object.values(views).forEach(el => el.classList.add('hidden'));
+            if (viewName === 'home') {
+                views.home.classList.remove('hidden');
+                document.getElementById('homeSearchInput').focus();
+            } else if (viewName === 'verify') {
+                views.result.classList.remove('hidden');
+                const currentVal = document.getElementById('resultSearchInput').value.trim();
+                if (!currentVal) {
+                    performSearch('DK138091274299');
+                }
+            } else if (viewName === 'admin') {
+                views.admin.classList.remove('hidden');
+                updateBannerUI();
+                renderAdminTable();
+            } else if (viewName === 'about') {
+                views.about.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // SEARCH & VERIFICATION LOGIC
+        // ==========================================
+        function normalizeNumber(str) {
+            return (str || '').replace(/[\s-]/g, '').toUpperCase();
+        }
+
+        function performSearch(query) {
+            const cleaned = normalizeNumber(query);
+            if (!cleaned) {
+                showToast("Please enter a DL or CNIC number.", true);
+                return;
+            }
+
+            // Show stylish searching overlay
+            const overlay = document.getElementById('searchingOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+
+            clearTimeout(window.__searchTimer);
+            window.__searchTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+
+                // Switch to Result View
+                Object.values(views).forEach(el => el.classList.add('hidden'));
+                views.result.classList.remove('hidden');
+                document.getElementById('resultSearchInput').value = query.trim();
+                updateBannerUI();
+
+                const match = records.find(r => normalizeNumber(r.licenseNumber) === cleaned);
+                const foundCard = document.getElementById('recordFoundCard');
+                const notFoundCard = document.getElementById('recordNotFoundCard');
+
+                if (match) {
+                    document.getElementById('resLicenseNo').textContent = match.licenseNumber;
+                    document.getElementById('resName').textContent = match.name;
+                    document.getElementById('resFatherName').textContent = match.fatherName;
+                    document.getElementById('resDob').textContent = match.dob;
+                    document.getElementById('resFirstIssue').textContent = match.firstIssue;
+                    document.getElementById('resRenewal').textContent = match.renewal;
+                    document.getElementById('resValidity').textContent = match.validity;
+                    document.getElementById('resCategory').textContent = match.category;
+
+                    foundCard.classList.remove('hidden');
+                    notFoundCard.classList.add('hidden');
+                } else {
+                    document.getElementById('notFoundQuery').textContent = `"${query.trim()}"`;
+                    foundCard.classList.add('hidden');
+                    notFoundCard.classList.add('hidden');
+                    notFoundCard.classList.remove('hidden');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1200);
+        }
+
+        function quickSearch(num) {
+            document.getElementById('homeSearchInput').value = num;
+            document.getElementById('resultSearchInput').value = num;
+            performSearch(num);
+        }
+
+        document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            performSearch(document.getElementById('homeSearchInput').value);
+        });
+
+        document.getElementById('resultSearchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            performSearch(document.getElementById('resultSearchInput').value);
+        });
+
+        // ==========================================
+        // ADMIN AUTHENTICATION & CRUD
+        // ==========================================
+        function openAdminAccess() {
+            closeDrawer();
+            if (isAdminAuthenticated) {
+                navigateTo('admin');
+            } else {
+                document.getElementById('adminPinError').classList.add('hidden');
+                document.getElementById('adminPinInput').value = '';
+                const modal = document.getElementById('adminLoginModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            }
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value;
+            if (pin === ADMIN_PIN) {
+                isAdminAuthenticated = true;
+                closeAdminModal();
+                showToast("Welcome to Admin Panel");
+                navigateTo('admin');
+            } else {
+                document.getElementById('adminPinError').classList.remove('hidden');
+            }
+        });
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            showToast("Logged out of Admin Panel");
+            navigateTo('home');
+        }
+
+        function saveBannerSettings() {
+            const title = document.getElementById('adminBannerTitle').value.trim();
+            const subtitle = document.getElementById('adminBannerSubtitle').value.trim();
+            if (!title) {
+                showToast("Banner title cannot be empty.", true);
+                return;
+            }
+            bannerSettings.title = title;
+            bannerSettings.subtitle = subtitle;
+            updateBannerUI();
+            showToast("Banner text updated successfully!");
+        }
+
+        // ==========================================
+        // BACKGROUND IMAGE UPLOAD & RESET
+        // ==========================================
+        const DEFAULT_BG_IMAGE = "https://i.postimg.cc/Twc5m85P/Gemini-Generated-Image-c396d15e73057224.jpg";
+        const FALLBACK_BG_GRADIENTS = `
+            radial-gradient(ellipse at 18% 15%, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
+            radial-gradient(ellipse at 72% 22%, rgba(245, 252, 250, 0.82) 0%, transparent 42%),
+            radial-gradient(ellipse at 45% 58%, rgba(255, 255, 255, 0.78) 0%, transparent 46%),
+            radial-gradient(ellipse at 82% 74%, rgba(212, 239, 232, 0.75) 0%, transparent 50%),
+            radial-gradient(ellipse at 22% 82%, rgba(226, 245, 240, 0.8) 0%, transparent 46%),
+            linear-gradient(175deg, #d8efeb 0%, #c8e7e1 35%, #d6efe9 65%, #e4f4f0 100%)
+        `;
+
+        document.getElementById('bgImageInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const dataUrl = evt.target.result;
+                document.body.style.backgroundImage = `url('${dataUrl}')`;
+                document.body.style.backgroundSize = 'cover';
+                document.body.style.backgroundPosition = 'center center';
+                document.body.style.backgroundAttachment = 'fixed';
+                showToast("Background image updated!");
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function resetBackgroundImage() {
+            document.body.style.backgroundImage = `url('${DEFAULT_BG_IMAGE}'), ${FALLBACK_BG_GRADIENTS}`;
+            document.body.style.backgroundSize = 'cover';
+            document.body.style.backgroundPosition = 'center center';
+            document.body.style.backgroundAttachment = 'fixed';
+            document.getElementById('bgImageInput').value = '';
+            showToast("Background reset to default watercolor texture.");
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            const filter = (document.getElementById('adminTableSearch').value || '').trim().toLowerCase();
+            tbody.innerHTML = '';
+
+            const filtered = records
+                .map((rec, idx) => ({ rec, idx }))
+                .filter(({ rec }) =>
+                    rec.licenseNumber.toLowerCase().includes(filter) ||
+                    rec.name.toLowerCase().includes(filter)
+                );
+
+            document.getElementById('recordCount').textContent = records.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-gray-500">No matching records found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(({ rec, idx }) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/40 transition";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-mono font-semibold text-[#1b3fa0]">${rec.licenseNumber}</td>
+                    <td class="px-4 py-3 text-gray-900 font-medium">${rec.name}</td>
+                    <td class="px-4 py-3 text-emerald-700 font-medium">${rec.validity}</td>
+                    <td class="px-4 py-3 text-gray-600 text-xs">${rec.category}</td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="quickSearch('${rec.licenseNumber}')" title="View Result"
+                            class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#1b3fa0] hover:bg-blue-100 text-xs font-semibold">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <button onclick="editRecord(${idx})" title="Edit"
+                            class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deleteRecord(${idx})" title="Delete"
+                            class="px-2.5 py-1 rounded-lg bg-red-50 text-[#d90416] hover:bg-red-100 text-xs font-semibold">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('adminTableSearch').addEventListener('input', renderAdminTable);
+
+        document.getElementById('recordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('editingIndex').value, 10);
+            const newRec = {
+                licenseNumber: document.getElementById('fLicense').value.trim(),
+                name: document.getElementById('fName').value.trim(),
+                fatherName: document.getElementById('fFather').value.trim(),
+                dob: document.getElementById('fDob').value.trim(),
+                firstIssue: document.getElementById('fFirstIssue').value.trim(),
+                renewal: document.getElementById('fRenewal').value.trim(),
+                validity: document.getElementById('fValidity').value.trim(),
+                category: document.getElementById('fCategory').value.trim()
+            };
+
+            if (idx >= 0) {
+                records[idx] = newRec;
+                showToast("Record updated successfully!");
+            } else {
+                records.unshift(newRec);
+                showToast("New record added!");
+            }
+
+            resetRecordForm();
+            renderAdminTable();
+        });
+
+        function editRecord(idx) {
+            const rec = records[idx];
+            document.getElementById('editingIndex').value = idx;
+            document.getElementById('fLicense').value = rec.licenseNumber;
+            document.getElementById('fName').value = rec.name;
+            document.getElementById('fFather').value = rec.fatherName;
+            document.getElementById('fDob').value = rec.dob;
+            document.getElementById('fFirstIssue').value = rec.firstIssue;
+            document.getElementById('fRenewal').value = rec.renewal;
+            document.getElementById('fValidity').value = rec.validity;
+            document.getElementById('fCategory').value = rec.category;
+
+            document.getElementById('recordFormTitle').innerHTML = `<i class="fa-solid fa-pen text-amber-600"></i><span>Edit Record</span>`;
+            document.getElementById('saveRecordBtn').innerHTML = `<i class="fa-solid fa-floppy-disk mr-1"></i> Update Record`;
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('fLicense').focus();
+        }
+
+        function resetRecordForm() {
+            document.getElementById('recordForm').reset();
+            document.getElementById('editingIndex').value = -1;
+            document.getElementById('recordFormTitle').innerHTML = `<i class="fa-solid fa-plus-circle text-emerald-600"></i><span>Add New DL / CNIC Record</span>`;
+            document.getElementById('saveRecordBtn').innerHTML = `<i class="fa-solid fa-plus mr-1"></i> Save Record`;
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function deleteRecord(idx) {
+            const num = records[idx].licenseNumber;
+            records.splice(idx, 1);
+            renderAdminTable();
+            showToast(`Deleted record ${num}`);
+        }
+
+        // Initialize UI
+        updateBannerUI();
+    </script>
+</body>
+</html>
